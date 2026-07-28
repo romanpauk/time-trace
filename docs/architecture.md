@@ -41,6 +41,23 @@ for example `clang frontend`, `template`, or a concrete template such as `ValueA
 The synthetic image gives perf normal symbol lookup inputs, so `perf report` and
 `perf script` can show names without any custom viewer.
 
+## Interpretation and limits
+
+The output is a compile-time visualization in perf's data format. It is not a
+profile captured from a running compiler with `perf record`.
+
+The sampler chooses timestamps across the Clang trace duration and records the
+active reconstructed stack at each timestamp. Perf percentages therefore
+estimate relative trace duration:
+
+- inclusive percentages include time represented by descendant frames
+- self percentages represent samples attributed directly to a frame
+- changing filters or `--sample-frequency` can change the reconstructed profile
+
+Use the results to find expensive compile-time paths and compare equivalent
+builds. Do not interpret them as CPU cycles, hardware counter values, or runtime
+performance measurements.
+
 ## Perf data layout
 
 The emitted file uses a narrow subset of perf records:

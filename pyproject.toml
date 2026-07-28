@@ -1,10 +1,38 @@
 [project]
 name = "time-trace"
 version = "0.1.0"
-description = "Wrap clang time-trace output in a perf-friendly workflow"
+description = "Convert Clang -ftime-trace JSON into perf.data for C++ compile-time profiling"
 readme = "README.md"
 requires-python = ">=3.12"
+license = "MIT"
+keywords = [
+  "clang",
+  "compile-time",
+  "cpp",
+  "ftime-trace",
+  "perf",
+  "profiling",
+  "templates",
+]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Operating System :: POSIX :: Linux",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Software Development :: Build Tools",
+  "Topic :: Software Development :: Compilers",
+]
 dependencies = []
+
+[project.urls]
+Documentation = "https://github.com/romanpauk/time-trace/tree/master/docs"
+Issues = "https://github.com/romanpauk/time-trace/issues"
+Repository = "https://github.com/romanpauk/time-trace"
 
 [project.scripts]
 time-trace = "time_trace.cli:main"
