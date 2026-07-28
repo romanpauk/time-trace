@@ -10,6 +10,8 @@ from .elf_writer import emit_synthetic_elf
 from .perf_data_model import PerfWriterContract, build_perf_file_layout
 from .trace_model import PlannedSample, SamplingBlueprint
 
+SUPPORTED_MACHINE_NAMES = frozenset({"x86_64", "aarch64", "arm64"})
+
 
 @dataclass(frozen=True)
 class PerfArtifacts:
@@ -70,6 +72,10 @@ def emit_perf_profile(
     )
 
 
+def is_supported_machine(machine: str) -> bool:
+    return machine.casefold() in SUPPORTED_MACHINE_NAMES
+
+
 def _ensure_supported_host(
     *,
     platform_name: str | None = None,
@@ -82,9 +88,10 @@ def _ensure_supported_host(
 
     if resolved_platform != "linux":
         raise RuntimeError("time-trace currently supports direct perf.data writing only on Linux")
-    if resolved_machine != "x86_64":
+    if not is_supported_machine(resolved_machine):
         raise RuntimeError(
-            "time-trace currently supports direct perf.data writing only on x86_64 hosts"
+            "time-trace currently supports direct perf.data writing only on "
+            "64-bit x86 (x86_64) and ARM (aarch64/arm64) hosts"
         )
     if resolved_byteorder != "little":
         raise RuntimeError(

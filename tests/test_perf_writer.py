@@ -5,7 +5,7 @@ from pathlib import Path
 import pytest
 
 from tests.support.perf_checks import read_perf_report, read_perf_script
-from time_trace.perf_writer import _ensure_supported_host, emit_perf_profile
+from time_trace.perf_writer import _ensure_supported_host, emit_perf_profile, is_supported_machine
 from time_trace.trace_model import PlannedSample, SamplingBlueprint, SymbolDefinition
 
 
@@ -125,6 +125,19 @@ def test_emit_perf_profile_rejects_sample_count_mismatch(tmp_path: Path) -> None
         )
 
 
-def test_ensure_supported_host_rejects_non_x86() -> None:
-    with pytest.raises(RuntimeError, match="x86_64"):
-        _ensure_supported_host(platform_name="linux", machine="aarch64", byteorder="little")
+@pytest.mark.parametrize("machine", ["x86_64", "aarch64", "arm64", "AARCH64"])
+def test_ensure_supported_host_accepts_64_bit_x86_and_arm(machine: str) -> None:
+    assert is_supported_machine(machine)
+    _ensure_supported_host(platform_name="linux", machine=machine, byteorder="little")
+
+
+@pytest.mark.parametrize("machine", ["armv7l", "i686", "riscv64"])
+def test_ensure_supported_host_rejects_other_architectures(machine: str) -> None:
+    assert not is_supported_machine(machine)
+    with pytest.raises(RuntimeError, match="aarch64/arm64"):
+        _ensure_supported_host(platform_name="linux", machine=machine, byteorder="little")
+
+
+def test_ensure_supported_host_rejects_big_endian_arm() -> None:
+    with pytest.raises(RuntimeError, match="little-endian"):
+        _ensure_supported_host(platform_name="linux", machine="aarch64", byteorder="big")
