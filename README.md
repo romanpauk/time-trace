@@ -1,67 +1,87 @@
-# time-trace
+# time-trace: C++ compile-time profiling with Clang and Linux perf
 
-[![CI](https://github.com/romanpauk/template-profiler/actions/workflows/ci.yml/badge.svg)](https://github.com/romanpauk/template-profiler/actions/workflows/ci.yml)
+[![CI](https://github.com/romanpauk/time-trace/actions/workflows/ci.yml/badge.svg)](https://github.com/romanpauk/time-trace/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13%20%7C%203.14-blue)
 
-`time-trace` wraps a direct clang compile, reads clang's time-trace JSON, and
-writes a synthetic `perf.data` file that can be inspected with normal perf
-commands.
+`time-trace` converts Clang `-ftime-trace` JSON into a synthetic `perf.data`
+profile. Use familiar `perf report` and `perf script` workflows to find slow
+template instantiations, compiler phases, and compile-time call paths.
 
-## Example
+## Requirements
 
-Compile a template-heavy source file through `time-trace`, keep only template
-events, then open the resulting profile with normal perf tooling. From the
-repository root, these commands are copy-pasteable as written:
+- Linux on little-endian `x86_64`
+- Python 3.12 or newer
+- `clang` or `clang++`, plus `nm`, on `PATH`
+- `perf` for inspecting the generated profile
+
+## Install
+
+Until the first PyPI release, install directly from GitHub:
 
 ```bash
-uv run time-trace --output .time-trace-example --include "tag:template" -- clang++ -std=c++20 -c tests/cpp_samples/variant_visit.cpp -o variant_visit.o
-perf report --stdio --percent-limit 0 --call-graph caller -i .time-trace-example/perf.data --sort symbol
+uv tool install git+https://github.com/romanpauk/time-trace.git
+time-trace --help
 ```
+
+For local development, see [the development guide](docs/development.md).
+
+## Quick start
+
+Profile one Clang compile and keep only template-related events:
+
+```bash
+time-trace --output time-trace-out/example --include "tag:template" -- \
+  clang++ -std=c++20 -c example.cpp -o example.o
+
+perf report --stdio --percent-limit 0 --call-graph caller \
+  -i time-trace-out/example/perf.data --sort symbol
+```
+
+The command adds `-ftime-trace`, runs Clang, reconstructs the compiler call
+tree, and writes `perf.data` plus `synthetic-image.so`.
+
+A caller view from the repository's sample programs looks like this:
 
 ```text
 clang++ compilation
 `--template
    `--VariantDispatcher<std::variant<...>>::run
       `--std::visit<Overloaded<...>, const std::variant<...>&>
-         `--std::__do_visit<...>
 ```
 
-You can also look at individual template symbols by inclusive samples:
+Already have a Clang trace?
 
 ```bash
-perf report --stdio -i .time-trace-example/perf.data --sort symbol --fields overhead_children,overhead,symbol
+time-trace --trace-file compile.json --compiler clang++
 ```
 
-```text
-Children   Self  Symbol
-17.35%     6.62% PerformPendingInstantiations
-18.93%     0.63% VariantDispatcher<std::variant<...>>::run
-17.67%     1.26% std::visit<Overloaded<...>, const std::variant<...>&>
-11.99%     0.63% std::variant<VariantPayload<...>>::variant<VariantPayload<int>, ...>
-11.36%     0.00% std::variant<VariantPayload<...>>::variant<0UL, VariantPayload<int>, ...>
-```
+## What the percentages mean
 
-These examples are abridged from real runs of the sample programs in
-`tests/cpp_samples/`.
+The profile contains samples reconstructed from Clang trace intervals. Perf
+percentages therefore represent relative Clang trace duration, not runtime CPU
+cycles or samples captured by `perf record`. Use them to locate expensive
+compile-time paths and compare similar builds.
 
-That is the point of the tool: turn clang's trace into something you can browse
-with the usual perf workflow.
+Keep `synthetic-image.so` beside `perf.data`; perf needs it to resolve the
+generated symbols.
 
-## Quick start
+## Focus the profile
 
-Runtime requirements: `clang`/`clang++` and `nm` must be available on `PATH`.
-The tool supports Linux on little-endian `x86_64` only.
-
-To inspect the generated profile with the normal perf tools, `perf` must also be
-available on `PATH`.
+Filters accept glob patterns and can target raw event names, labels, categories,
+or derived tags:
 
 ```bash
-uv run time-trace --output .time-trace-example --include "tag:template" -- clang++ -std=c++20 -c tests/cpp_samples/variant_visit.cpp -o variant_visit.o
-perf report --stdio --percent-limit 0 --call-graph caller -i .time-trace-example/perf.data --sort symbol
+time-trace --include "tag:template" -- clang++ -c example.cpp -o example.o
+time-trace --include "name:Instantiate*" --exclude "tag:codegen" -- \
+  clang++ -c example.cpp -o example.o
+time-trace --trace-file compile.json --list-event-names
+time-trace --trace-file compile.json --list-tags
 ```
 
-## Docs
+## Documentation
 
-- [`docs/usage.md`](docs/usage.md) — commands to run, generated artifacts, and example `perf report` / `perf script` workflows
-- [`docs/development.md`](docs/development.md) — local setup, project layout, and the main files to read when changing the tool
-- [`docs/architecture.md`](docs/architecture.md) — how trace reconstruction, sampling, symbol generation, and `perf.data` writing fit together
+- [Usage and perf recipes](docs/usage.md)
+- [Architecture and profile format](docs/architecture.md)
+- [Development setup and checks](docs/development.md)
+
+Found a bug or missing workflow? [Open an issue](https://github.com/romanpauk/time-trace/issues).
