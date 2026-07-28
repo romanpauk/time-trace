@@ -6,6 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from time_trace.perf_writer import is_supported_machine
 from time_trace.pipeline import PipelineResult, run_profile
 from time_trace.trace_model import ProfileRequest
 
@@ -17,11 +18,11 @@ HOST_SUPPORTS_DIRECT_PERF = (
     and shutil.which("perf") is not None
     and shutil.which("nm") is not None
     and sys.platform == "linux"
-    and platform.machine() == "x86_64"
+    and is_supported_machine(platform.machine())
     and sys.byteorder == "little"
 )
 HOST_SUPPORTS_DIRECT_PERF_REASON = (
-    "requires clang++, nm, perf, Linux, and a little-endian x86_64 host"
+    "requires clang++, nm, perf, Linux, and a little-endian x86_64 or ARM64 host"
 )
 
 

@@ -9,7 +9,7 @@ template instantiations, compiler phases, and compile-time call paths.
 
 ## Requirements
 
-- Linux on little-endian `x86_64`
+- Linux on `x86_64` or ARM64 (`aarch64`/`arm64`)
 - Python 3.12 or newer
 - `clang` or `clang++`, plus `nm`, on `PATH`
 - `perf` for inspecting the generated profile

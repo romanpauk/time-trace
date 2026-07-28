@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from tests.support.perf_checks import read_perf_report, read_perf_script
-from time_trace.perf_writer import PerfArtifacts
+from time_trace.perf_writer import PerfArtifacts, is_supported_machine
 from time_trace.pipeline import PipelineOptions, probe_trace_file, run_pipeline, run_trace_file
 from time_trace.trace_model import ProfileRequest
 
@@ -16,9 +16,9 @@ pytestmark = pytest.mark.skipif(
     shutil.which("clang++") is None
     or shutil.which("perf") is None
     or shutil.which("nm") is None
-    or platform.machine() != "x86_64"
+    or not is_supported_machine(platform.machine())
     or sys.byteorder != "little",
-    reason="clang++, nm, perf, and a little-endian x86_64 host are required",
+    reason="clang++, nm, perf, and a little-endian x86_64 or ARM64 host are required",
 )
 
 

@@ -2,9 +2,9 @@
 
 ## Install
 
-`time-trace` requires Linux on little-endian `x86_64`, Python 3.12 or newer,
-`clang` or `clang++`, and `nm`. Install `perf` as well to inspect the generated
-profile.
+`time-trace` requires Linux on `x86_64` or ARM64 (`aarch64`/`arm64`), Python
+3.12 or newer, `clang` or `clang++`, and `nm`. Install `perf` as well to inspect
+the generated profile.
 
 Until the first PyPI release, install the command directly from GitHub:
 
@@ -202,5 +202,5 @@ comparison.
 - Re-run with `--verbose` to see the resolved trace and artifact paths.
 - Re-run with `--emit-intermediate` if synthetic symbol generation needs
   inspection.
-- The tool fails fast on unsupported operating systems, architectures, or byte
-  order.
+- The tool supports 64-bit x86 and ARM hosts. It fails fast on unsupported
+  operating systems and 32-bit architectures.

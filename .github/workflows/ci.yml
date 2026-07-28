@@ -15,15 +15,25 @@ concurrency:
 
 jobs:
   checks:
+    name: Python ${{ matrix.python-version }} / ${{ matrix.architecture }}
     strategy:
       fail-fast: false
       matrix:
-        python-version:
-          - "3.12"
-          - "3.13"
-          - "3.14"
+        include:
+          - python-version: "3.12"
+            architecture: x86_64
+            runner: ubuntu-24.04
+          - python-version: "3.13"
+            architecture: x86_64
+            runner: ubuntu-24.04
+          - python-version: "3.14"
+            architecture: x86_64
+            runner: ubuntu-24.04
+          - python-version: "3.14"
+            architecture: ARM64
+            runner: ubuntu-24.04-arm
 
-    runs-on: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 20
 
     steps:

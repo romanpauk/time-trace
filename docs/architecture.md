@@ -86,7 +86,7 @@ That is enough for:
 
 The writer currently supports:
 
-- Linux
-- little-endian `x86_64`
+- Linux on `x86_64` or ARM64 (`aarch64`/`arm64`)
+- little-endian `perf.data` encoding; big-endian hosts are rejected
 - clang / clang++ input
 - `nm`, the generated synthetic image, and `perf` for downstream inspection
